@@ -194,6 +194,28 @@ stmt3 := RawStatement(`
 )
 ```
 
+## How to use custom or currently unsupported SQL operators?
+
+Much like [custom or unsupported functions](#how-to-call-custom-or-currently-unsupported-sql-function),
+binary operators (that is, operators that take two operands) can be defined  as utility functions using `BinaryOperator`.
+For example, say our DBMS has a case-insensitive `LIKE` operator called `ILIKE`.
+Then we can define a utility function like this:
+```golang
+func ILIKE(lhs, rhs StringExpression) BoolExpression {
+	return BoolExp(BinaryOperator(lhs, rhs, "ILIKE"))
+}
+```
+
+And use it like so:
+```golang
+stmt := SELECT(
+	ILIKE(String("foo%"), String("FOOFoo")).AS("starts_with_foo"))
+```
+
+At the moment, there is no public API for wrapping unary or ternary operators in this manner,
+but feel free to submit a feature request issue. In the meantime, you can always fall back on [Raw](https://github.com/go-jet/jet/wiki/Expressions#raw-expression)
+or [RawStatement](https://github.com/go-jet/jet/wiki/Statements#raw-statements).
+
 ## How to use IN/NOT_IN with dynamic list of values?
 
 ```golang
