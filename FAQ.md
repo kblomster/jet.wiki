@@ -5,6 +5,7 @@
 * [How to use jet in multi-tenant environment?](#how-to-use-jet-in-multi-tenant-environment)
 * [How to change model field type?](#how-to-change-model-field-type)
 * [How to call custom or currently unsupported SQL function?](#how-to-call-custom-or-currently-unsupported-sql-function)
+* [How to use custom or currently unsupported SQL operators?](#how-to-use-custom-or-currently-unsupported-sql-operators)
 * [How to use IN/NOT_IN with dynamic list of values?](#how-to-use-innot_in-with-dynamic-list-of-values)
 * [Scan stopped working after naming a destination type](#scan-stopped-working-after-naming-a-destination-type)
 
@@ -193,6 +194,28 @@ stmt3 := RawStatement(`
 	SELECT dvds.get_film_count(#1, #2) AS "film_count";`, RawArgs{"#1": 100, "#2": 120},
 )
 ```
+
+## How to use custom or currently unsupported SQL operators?
+
+Much like [custom or unsupported functions](#how-to-call-custom-or-currently-unsupported-sql-function),
+binary operators (that is, operators that take two operands) can be defined  as utility functions using `BinaryOperator`.
+For example, say our DBMS has a case-insensitive `LIKE` operator called `ILIKE`.
+Then we can define a utility function like this:
+```golang
+func ILIKE(lhs, rhs StringExpression) BoolExpression {
+	return BoolExp(BinaryOperator(lhs, rhs, "ILIKE"))
+}
+```
+
+And use it like so:
+```golang
+stmt := SELECT(
+	ILIKE(String("foo%"), String("FOOFoo")).AS("starts_with_foo"))
+```
+
+At the moment, there is no public API for wrapping unary or ternary operators in this manner,
+but feel free to submit a feature request issue. In the meantime, you can always fall back on [Raw](https://github.com/go-jet/jet/wiki/Expressions#raw-expression)
+or [RawStatement](https://github.com/go-jet/jet/wiki/Statements#raw-statements).
 
 ## How to use IN/NOT_IN with dynamic list of values?
 
